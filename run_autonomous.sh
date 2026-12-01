@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Launch script for NIDAR AirMouse Dual-LiDAR Autonomous Drone & Arena Simulation
+# Launch script for NIDAR AirMouse PX4 SITL & Dual-LiDAR Autonomous Drone Simulation
 set -e
 
 WORKSPACE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -18,6 +18,8 @@ else
     source "${WORKSPACE_DIR}/install/setup.bash"
 fi
 
+export PATH="${HOME}/.local/bin:${PATH}"
+export LD_LIBRARY_PATH="${HOME}/.local/lib:${LD_LIBRARY_PATH}"
 export GZ_SIM_RESOURCE_PATH="${WORKSPACE_DIR}/src/nidar_gazebo/models:${GZ_SIM_RESOURCE_PATH}"
 export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json
 
@@ -66,7 +68,12 @@ while [[ $# -gt 0 ]]; do
       echo "  --manual, -m           Start in IDLE state (manual takeoff via GCS or terminal)"
       echo "  --rviz, -r             Launch RViz2 3D/2D visualization"
       echo "  --altitude, --alt      Cruising altitude in meters (default: 1.22m / 4.0 ft)"
+      echo "  --stop                 Stop any running simulation, PX4, Gazebo, and GCS processes"
       exit 0
+      ;;
+    --stop)
+      STOP_ONLY="true"
+      shift
       ;;
     *)
       shift
@@ -87,31 +94,40 @@ if [ "$HEADLESS" == "false" ] || [ "$RVIZ" == "true" ]; then
     fi
 fi
 
-# Clean up any lingering simulation processes before launch
+# Clean up any lingering simulation processes before launch and on exit
 cleanup_simulation() {
-    pkill -9 -f 'parameter_bridge' 2>/dev/null || true
-    pkill -9 -f 'gz sim' 2>/dev/null || true
-    pkill -9 -f 'drone_autonomy_controller' 2>/dev/null || true
-    pkill -9 -f 'survivor_detector' 2>/dev/null || true
-    pkill -9 -f 'mission_planner_gcs' 2>/dev/null || true
-    pkill -9 -f 'async_slam_toolbox_node' 2>/dev/null || true
-    pkill -9 -f 'static_transform_publisher' 2>/dev/null || true
-    pkill -9 -f 'autonomous_drone.launch.py' 2>/dev/null || true
-    pkill -9 -f 'nidar_sim.launch.py' 2>/dev/null || true
-    sleep 0.5
+    pkill -9 -f '[b]in/px4' 2>/dev/null || true
+    pkill -9 -f '[M]icroXRCEAgent' 2>/dev/null || true
+    pkill -9 -f '[p]arameter_bridge' 2>/dev/null || true
+    pkill -9 -f '[g]z sim' 2>/dev/null || true
+    pkill -9 -f '[d]rone_autonomy_controller' 2>/dev/null || true
+    pkill -9 -f '[s]urvivor_detector' 2>/dev/null || true
+    pkill -9 -f '[m]ission_planner_gcs' 2>/dev/null || true
+    pkill -9 -f '[a]sync_slam_toolbox_node' 2>/dev/null || true
+    pkill -9 -f '[s]tatic_transform_publisher' 2>/dev/null || true
+    pkill -9 -f '[r]viz2' 2>/dev/null || true
+    pkill -9 -f '[n]idar_sim.launch.py' 2>/dev/null || true
+    sleep 0.3
 }
 
+if [ "${STOP_ONLY:-false}" == "true" ]; then
+    cleanup_simulation
+    pkill -9 -f '[a]utonomous_drone.launch.py' 2>/dev/null || true
+    echo "All simulation, PX4, Gazebo, and GCS processes stopped."
+    exit 0
+fi
+
 cleanup_simulation
-trap cleanup_simulation EXIT INT TERM
+trap cleanup_simulation EXIT HUP TERM
 
 HOST_IP=$(hostname -I | awk '{print $1}')
 
 echo "=========================================================================="
-echo "          NIDAR AirMouse - Dual-LiDAR Autonomous Drone System"
+echo "     NIDAR AirMouse - PX4 SITL Offboard & Dual-LiDAR Autonomous Drone"
 echo "=========================================================================="
-echo " Autonomy  : Dual-LiDAR Pure Navigation & Closed-Loop Altitude Control"
-echo "   LiDAR 1 : Horizontal 360° 2D LiDAR (/scan) -> slam_toolbox 2D Mapping"
-echo "   LiDAR 2 : Downward ToF LiDAR (/drone/tf02_pro/scan) -> Sub-cm Altitude"
+echo " Flight Ctrl: PX4 SITL (GPS-denied EKF2 + uXRCE-DDS Offboard Control)"
+echo "   LiDAR 1 : Horizontal 360° 2D LiDAR (/scan) -> PX4 ObstacleDistance & SLAM"
+echo "   LiDAR 2 : Downward ToF LiDAR (/drone/tf02_pro/scan) -> PX4 EKF2 Altitude"
 echo " Vision    : Camera Survivor Localisation & Grid Box Tagging (/survivor_markers)"
 echo " Mode      : Headless Sim (NVIDIA EGL Hardware Accelerated: ${HEADLESS})"
 GCS_PORT="8080"
@@ -132,4 +148,4 @@ ros2 launch nidar_gazebo autonomous_drone.launch.py \
     headless:="${HEADLESS}" \
     auto_start:="${AUTO_START}" \
     rviz:="${RVIZ}" \
-    target_altitude:="${ALTITUDE}"
+    target_altitude:="${ALTITUDE}" || true

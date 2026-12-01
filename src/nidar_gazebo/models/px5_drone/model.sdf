@@ -1,11 +1,12 @@
 <?xml version="1.0" ?>
-<sdf version="1.8">
+<sdf version="1.9">
   <model name="px5_drone">
     <pose>0 0 0.10 0 0 0</pose>
+    <self_collide>false</self_collide>
     <static>false</static>
 
-    <!-- Main Airframe Link -->
-    <link name="X3/base_link">
+    <!-- Main Airframe Link (named base_link for PX4 GZBridge compatibility) -->
+    <link name="base_link">
       <pose>0 0 0 0 0 0</pose>
       <inertial>
         <pose>0 0 0 0 0 0</pose>
@@ -19,15 +20,18 @@
           <izz>0.0977</izz>
         </inertia>
       </inertial>
-      <collision name="X3/base_link_collision">
+      <gravity>true</gravity>
+      <velocity_decay/>
+      <collision name="base_link_collision">
         <pose>0 0 -0.02 0 0 0</pose>
         <geometry>
-          <box>
-            <size>0.44 0.44 0.18</size>
-          </box>
+          <cylinder>
+            <radius>0.22</radius>
+            <length>0.18</length>
+          </cylinder>
         </geometry>
       </collision>
-      <visual name="X3/base_link_visual">
+      <visual name="base_link_visual">
         <pose>0 0 0 0 0 0</pose>
         <geometry>
           <mesh>
@@ -37,12 +41,115 @@
         </geometry>
       </visual>
 
-      <!-- 2D LiDAR Sensor 1: Horizontal 360-degree (for Indoor SLAM & 2D Obstacle Detection) -->
-      <sensor name="gpu_lidar" type="gpu_lidar">
-        <pose>0 0 0.08 0 0 0</pose>
-        <topic>/scan</topic>
+      <!-- Barometer (required by PX4 GZBridge) -->
+      <sensor name="air_pressure_sensor" type="air_pressure">
+        <always_on>1</always_on>
+        <update_rate>50</update_rate>
+        <air_pressure>
+          <pressure>
+            <noise type="gaussian">
+              <mean>0</mean>
+              <stddev>3</stddev>
+            </noise>
+          </pressure>
+        </air_pressure>
+      </sensor>
+
+      <!-- Magnetometer (required by PX4 GZBridge) -->
+      <sensor name="magnetometer_sensor" type="magnetometer">
+        <always_on>1</always_on>
+        <update_rate>100</update_rate>
+        <magnetometer>
+          <x><noise type="gaussian"><stddev>0.0001</stddev></noise></x>
+          <y><noise type="gaussian"><stddev>0.0001</stddev></noise></y>
+          <z><noise type="gaussian"><stddev>0.0001</stddev></noise></z>
+        </magnetometer>
+      </sensor>
+
+      <!-- Onboard IMU Sensor (250 Hz for PX4 SITL lockstep & EKF2) -->
+      <sensor name="imu_sensor" type="imu">
+        <always_on>1</always_on>
+        <update_rate>250</update_rate>
+        <imu>
+          <angular_velocity>
+            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.0008726646</stddev></noise></z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x><noise type="gaussian"><mean>0.0</mean><stddev>0.00637</stddev></noise></x>
+            <y><noise type="gaussian"><mean>0.0</mean><stddev>0.00637</stddev></noise></y>
+            <z><noise type="gaussian"><mean>0.0</mean><stddev>0.00686</stddev></noise></z>
+          </linear_acceleration>
+        </imu>
+      </sensor>
+
+      <!-- NavSat Sensor (subscribed by PX4 GZBridge; disabled in EKF2 via EKF2_GPS_CTRL=0 for GPS-denied indoor flight) -->
+      <sensor name="navsat_sensor" type="navsat">
+        <always_on>1</always_on>
+        <update_rate>30</update_rate>
+      </sensor>
+
+      <!-- Forward-Facing RGB Camera (90 deg FOV, pitched 26 deg down for floor-level survivor view & GCS feed) -->
+      <sensor name="front_camera" type="camera">
+        <pose>0.18 0 0.02 0 0.45 0</pose>
+        <topic>/camera/image_raw</topic>
+        <update_rate>30</update_rate>
+        <gz_frame_id>camera_link</gz_frame_id>
+        <camera>
+          <horizontal_fov>1.5708</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>15.0</far>
+          </clip>
+        </camera>
+        <always_on>true</always_on>
+        <visualize>false</visualize>
+      </sensor>
+
+      <!-- Forward-Facing Depth Camera -->
+      <sensor name="depth_camera" type="depth_camera">
+        <pose>0.18 0 0.02 0 0 0</pose>
+        <topic>/camera/depth_image</topic>
+        <update_rate>15</update_rate>
+        <gz_frame_id>camera_link</gz_frame_id>
+        <camera>
+          <horizontal_fov>1.5184364</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R_FLOAT32</format>
+          </image>
+          <clip>
+            <near>0.15</near>
+            <far>10.0</far>
+          </clip>
+        </camera>
+        <always_on>true</always_on>
+        <visualize>false</visualize>
+      </sensor>
+    </link>
+
+    <!-- 2D LiDAR Sensor 1: Horizontal 360-degree (link/lidar_2d_v2 feeds BOTH PX4 GZBridge ObstacleDistance & ROS 2 /scan SLAM) -->
+    <link name="link">
+      <pose>0 0 0.08 0 0 0</pose>
+      <inertial>
+        <mass>0.01</mass>
+        <inertia>
+          <ixx>1e-5</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>1e-5</iyy><iyz>0</iyz>
+          <izz>1e-5</izz>
+        </inertia>
+      </inertial>
+      <sensor name="lidar_2d_v2" type="gpu_lidar">
+        <pose>0 0 0 0 0 0</pose>
         <update_rate>10</update_rate>
-        <gz:frame_id>laser_frame</gz:frame_id>
+        <gz_frame_id>laser_frame</gz_frame_id>
         <lidar>
           <scan>
             <horizontal>
@@ -66,56 +173,28 @@
         <always_on>true</always_on>
         <visualize>false</visualize>
       </sensor>
+    </link>
+    <joint name="lidar_2d_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>link</child>
+    </joint>
 
-      <!-- Forward-Facing RGB Camera (for live GCS feed & victim identification) -->
-      <sensor name="front_camera" type="camera">
-        <pose>0.18 0 0.02 0 0 0</pose>
-        <topic>/camera/image_raw</topic>
-        <update_rate>30</update_rate>
-        <gz:frame_id>camera_link</gz:frame_id>
-        <camera>
-          <horizontal_fov>1.3962634</horizontal_fov>
-          <image>
-            <width>640</width>
-            <height>480</height>
-            <format>R8G8B8</format>
-          </image>
-          <clip>
-            <near>0.1</near>
-            <far>15.0</far>
-          </clip>
-        </camera>
-        <always_on>true</always_on>
-        <visualize>false</visualize>
-      </sensor>
-
-      <!-- Forward-Facing Depth Camera (Intel RealSense RGB-D 3D Obstacle Avoidance) -->
-      <sensor name="depth_camera" type="depth_camera">
-        <pose>0.18 0 0.02 0 0 0</pose>
-        <topic>/camera/depth_image</topic>
-        <update_rate>30</update_rate>
-        <camera>
-          <horizontal_fov>1.5184364</horizontal_fov>
-          <image>
-            <width>640</width>
-            <height>480</height>
-            <format>R_FLOAT32</format>
-          </image>
-          <clip>
-            <near>0.15</near>
-            <far>10.0</far>
-          </clip>
-        </camera>
-        <always_on>true</always_on>
-        <visualize>false</visualize>
-      </sensor>
-
-      <!-- LiDAR Sensor 2: Downward-Facing Benewake TF02-Pro LiDAR Distance Ranging Sensor (0.05-40m Ground Ranging, 50g) -->
+    <!-- LiDAR Sensor 2: Downward-Facing Benewake TF02-Pro ToF Altimeter (0.05-40m, fed to PX4 EKF2 via /fmu/in/distance_sensor & ROS 2) -->
+    <link name="tf02_link">
+      <pose>0 0 -0.05 0 1.570796 0</pose>
+      <inertial>
+        <mass>0.01</mass>
+        <inertia>
+          <ixx>1e-5</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>1e-5</iyy><iyz>0</iyz>
+          <izz>1e-5</izz>
+        </inertia>
+      </inertial>
       <sensor name="tf02_pro_altimeter" type="gpu_lidar">
-        <pose>0 0 -0.05 0 1.570796 0</pose>
+        <pose>0 0 0 0 0 0</pose>
         <topic>/drone/tf02_pro/scan</topic>
         <update_rate>100</update_rate>
-        <gz:frame_id>tf02_link</gz:frame_id>
+        <gz_frame_id>tf02_link</gz_frame_id>
         <lidar>
           <scan>
             <horizontal>
@@ -145,18 +224,14 @@
         <always_on>true</always_on>
         <visualize>false</visualize>
       </sensor>
-
-      <!-- Onboard IMU Sensor -->
-      <sensor name="imu_sensor" type="imu">
-        <pose>0 0 0 0 0 0</pose>
-        <topic>/imu</topic>
-        <always_on>true</always_on>
-        <update_rate>100</update_rate>
-      </sensor>
     </link>
+    <joint name="tf02_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>tf02_link</child>
+    </joint>
 
     <!-- Rotor 0 (Front-Right, CCW) -->
-    <link name="X3/rotor_0">
+    <link name="rotor_0">
       <pose>0.1315 -0.1315 0.0325 0 0 0</pose>
       <inertial>
         <mass>0.005</mass>
@@ -166,10 +241,10 @@
           <izz>4.26e-05</izz>
         </inertia>
       </inertial>
-      <collision name="X3/rotor_0_collision">
+      <collision name="rotor_0_collision">
         <geometry><cylinder><length>0.01</length><radius>0.067</radius></cylinder></geometry>
       </collision>
-      <visual name="X3/rotor_0_visual">
+      <visual name="rotor_0_visual">
         <geometry>
           <mesh>
             <scale>1 1 1</scale>
@@ -182,10 +257,11 @@
         </material>
       </visual>
       <gravity>1</gravity>
+      <velocity_decay/>
     </link>
-    <joint name="X3/rotor_0_joint" type="revolute">
-      <child>X3/rotor_0</child>
-      <parent>X3/base_link</parent>
+    <joint name="rotor_0_joint" type="revolute">
+      <child>rotor_0</child>
+      <parent>base_link</parent>
       <axis>
         <xyz>0 0 1</xyz>
         <limit><lower>-1e+16</lower><upper>1e+16</upper></limit>
@@ -193,7 +269,7 @@
     </joint>
 
     <!-- Rotor 1 (Back-Left, CCW) -->
-    <link name="X3/rotor_1">
+    <link name="rotor_1">
       <pose>-0.1315 0.1315 0.0325 0 0 0</pose>
       <inertial>
         <mass>0.005</mass>
@@ -203,10 +279,10 @@
           <izz>4.26e-05</izz>
         </inertia>
       </inertial>
-      <collision name="X3/rotor_1_collision">
+      <collision name="rotor_1_collision">
         <geometry><cylinder><length>0.01</length><radius>0.067</radius></cylinder></geometry>
       </collision>
-      <visual name="X3/rotor_1_visual">
+      <visual name="rotor_1_visual">
         <geometry>
           <mesh>
             <scale>1 1 1</scale>
@@ -219,10 +295,11 @@
         </material>
       </visual>
       <gravity>1</gravity>
+      <velocity_decay/>
     </link>
-    <joint name="X3/rotor_1_joint" type="revolute">
-      <child>X3/rotor_1</child>
-      <parent>X3/base_link</parent>
+    <joint name="rotor_1_joint" type="revolute">
+      <child>rotor_1</child>
+      <parent>base_link</parent>
       <axis>
         <xyz>0 0 1</xyz>
         <limit><lower>-1e+16</lower><upper>1e+16</upper></limit>
@@ -230,7 +307,7 @@
     </joint>
 
     <!-- Rotor 2 (Front-Left, CW) -->
-    <link name="X3/rotor_2">
+    <link name="rotor_2">
       <pose>0.1315 0.1315 0.0325 0 0 0</pose>
       <inertial>
         <mass>0.005</mass>
@@ -240,10 +317,10 @@
           <izz>4.26e-05</izz>
         </inertia>
       </inertial>
-      <collision name="X3/rotor_2_collision">
+      <collision name="rotor_2_collision">
         <geometry><cylinder><length>0.01</length><radius>0.067</radius></cylinder></geometry>
       </collision>
-      <visual name="X3/rotor_2_visual">
+      <visual name="rotor_2_visual">
         <geometry>
           <mesh>
             <scale>1 1 1</scale>
@@ -256,10 +333,11 @@
         </material>
       </visual>
       <gravity>1</gravity>
+      <velocity_decay/>
     </link>
-    <joint name="X3/rotor_2_joint" type="revolute">
-      <child>X3/rotor_2</child>
-      <parent>X3/base_link</parent>
+    <joint name="rotor_2_joint" type="revolute">
+      <child>rotor_2</child>
+      <parent>base_link</parent>
       <axis>
         <xyz>0 0 1</xyz>
         <limit><lower>-1e+16</lower><upper>1e+16</upper></limit>
@@ -267,7 +345,7 @@
     </joint>
 
     <!-- Rotor 3 (Back-Right, CW) -->
-    <link name="X3/rotor_3">
+    <link name="rotor_3">
       <pose>-0.1315 -0.1315 0.0325 0 0 0</pose>
       <inertial>
         <mass>0.005</mass>
@@ -277,10 +355,10 @@
           <izz>4.26e-05</izz>
         </inertia>
       </inertial>
-      <collision name="X3/rotor_3_collision">
+      <collision name="rotor_3_collision">
         <geometry><cylinder><length>0.01</length><radius>0.067</radius></cylinder></geometry>
       </collision>
-      <visual name="X3/rotor_3_visual">
+      <visual name="rotor_3_visual">
         <geometry>
           <mesh>
             <scale>1 1 1</scale>
@@ -293,153 +371,91 @@
         </material>
       </visual>
       <gravity>1</gravity>
+      <velocity_decay/>
     </link>
-    <joint name="X3/rotor_3_joint" type="revolute">
-      <child>X3/rotor_3</child>
-      <parent>X3/base_link</parent>
+    <joint name="rotor_3_joint" type="revolute">
+      <child>rotor_3</child>
+      <parent>base_link</parent>
       <axis>
         <xyz>0 0 1</xyz>
         <limit><lower>-1e+16</lower><upper>1e+16</upper></limit>
       </axis>
     </joint>
 
-    <!-- ==================== PLUGINS ==================== -->
-    <!-- Multicopter Motor Models (Aerodynamic thrust generation) -->
-    <plugin
-      filename="gz-sim-multicopter-motor-model-system"
-      name="gz::sim::systems::MulticopterMotorModel">
-      <robotNamespace>X3</robotNamespace>
-      <jointName>X3/rotor_0_joint</jointName>
-      <linkName>X3/rotor_0</linkName>
+    <!-- ==================== PX4 SITL MOTOR ACTUATORS ==================== -->
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_0_joint</jointName>
+      <linkName>rotor_0</linkName>
       <turningDirection>ccw</turningDirection>
       <timeConstantUp>0.0125</timeConstantUp>
       <timeConstantDown>0.025</timeConstantDown>
-      <maxRotVelocity>800.0</maxRotVelocity>
+      <maxRotVelocity>1000.0</maxRotVelocity>
       <motorConstant>8.54858e-06</motorConstant>
       <momentConstant>0.016</momentConstant>
-      <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
-      <actuator_number>0</actuator_number>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorNumber>0</motorNumber>
       <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
       <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
-      <motorSpeedPubTopic>motor_speed/0</motorSpeedPubTopic>
       <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
       <motorType>velocity</motorType>
     </plugin>
 
-    <plugin
-      filename="gz-sim-multicopter-motor-model-system"
-      name="gz::sim::systems::MulticopterMotorModel">
-      <robotNamespace>X3</robotNamespace>
-      <jointName>X3/rotor_1_joint</jointName>
-      <linkName>X3/rotor_1</linkName>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_1_joint</jointName>
+      <linkName>rotor_1</linkName>
       <turningDirection>ccw</turningDirection>
       <timeConstantUp>0.0125</timeConstantUp>
       <timeConstantDown>0.025</timeConstantDown>
-      <maxRotVelocity>800.0</maxRotVelocity>
+      <maxRotVelocity>1000.0</maxRotVelocity>
       <motorConstant>8.54858e-06</motorConstant>
       <momentConstant>0.016</momentConstant>
-      <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
-      <actuator_number>1</actuator_number>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorNumber>1</motorNumber>
       <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
       <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
-      <motorSpeedPubTopic>motor_speed/1</motorSpeedPubTopic>
       <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
       <motorType>velocity</motorType>
     </plugin>
 
-    <plugin
-      filename="gz-sim-multicopter-motor-model-system"
-      name="gz::sim::systems::MulticopterMotorModel">
-      <robotNamespace>X3</robotNamespace>
-      <jointName>X3/rotor_2_joint</jointName>
-      <linkName>X3/rotor_2</linkName>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_2_joint</jointName>
+      <linkName>rotor_2</linkName>
       <turningDirection>cw</turningDirection>
       <timeConstantUp>0.0125</timeConstantUp>
       <timeConstantDown>0.025</timeConstantDown>
-      <maxRotVelocity>800.0</maxRotVelocity>
+      <maxRotVelocity>1000.0</maxRotVelocity>
       <motorConstant>8.54858e-06</motorConstant>
       <momentConstant>0.016</momentConstant>
-      <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
-      <actuator_number>2</actuator_number>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorNumber>2</motorNumber>
       <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
       <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
-      <motorSpeedPubTopic>motor_speed/2</motorSpeedPubTopic>
       <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
       <motorType>velocity</motorType>
     </plugin>
 
-    <plugin
-      filename="gz-sim-multicopter-motor-model-system"
-      name="gz::sim::systems::MulticopterMotorModel">
-      <robotNamespace>X3</robotNamespace>
-      <jointName>X3/rotor_3_joint</jointName>
-      <linkName>X3/rotor_3</linkName>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <jointName>rotor_3_joint</jointName>
+      <linkName>rotor_3</linkName>
       <turningDirection>cw</turningDirection>
       <timeConstantUp>0.0125</timeConstantUp>
       <timeConstantDown>0.025</timeConstantDown>
-      <maxRotVelocity>800.0</maxRotVelocity>
+      <maxRotVelocity>1000.0</maxRotVelocity>
       <motorConstant>8.54858e-06</motorConstant>
       <momentConstant>0.016</momentConstant>
-      <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
-      <actuator_number>3</actuator_number>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorNumber>3</motorNumber>
       <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
       <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
-      <motorSpeedPubTopic>motor_speed/3</motorSpeedPubTopic>
       <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
       <motorType>velocity</motorType>
     </plugin>
 
-    <!-- Inbuilt Multicopter Velocity Controller (Controls flight via twist velocities) -->
-    <plugin
-      filename="gz-sim-multicopter-control-system"
-      name="gz::sim::systems::MulticopterVelocityControl">
-      <robotNamespace>X3</robotNamespace>
-      <commandSubTopic>gazebo/command/twist</commandSubTopic>
-      <enableSubTopic>enable</enableSubTopic>
-      <comLinkName>X3/base_link</comLinkName>
-      <velocityGain>3.0 3.0 3.0</velocityGain>
-      <attitudeGain>3.0 3.0 0.25</attitudeGain>
-      <angularRateGain>0.5 0.5 0.25</angularRateGain>
-      <maximumLinearAcceleration>2.0 2.0 2.0</maximumLinearAcceleration>
-      <maximumLinearVelocity>1.8 1.8 1.0</maximumLinearVelocity>
-      <maximumAngularVelocity>2.0 2.0 2.0</maximumAngularVelocity>
-
-      <rotorConfiguration>
-        <rotor>
-          <jointName>X3/rotor_0_joint</jointName>
-          <forceConstant>8.54858e-06</forceConstant>
-          <momentConstant>0.016</momentConstant>
-          <direction>1</direction>
-        </rotor>
-        <rotor>
-          <jointName>X3/rotor_1_joint</jointName>
-          <forceConstant>8.54858e-06</forceConstant>
-          <momentConstant>0.016</momentConstant>
-          <direction>1</direction>
-        </rotor>
-        <rotor>
-          <jointName>X3/rotor_2_joint</jointName>
-          <forceConstant>8.54858e-06</forceConstant>
-          <momentConstant>0.016</momentConstant>
-          <direction>-1</direction>
-        </rotor>
-        <rotor>
-          <jointName>X3/rotor_3_joint</jointName>
-          <forceConstant>8.54858e-06</forceConstant>
-          <momentConstant>0.016</momentConstant>
-          <direction>-1</direction>
-        </rotor>
-      </rotorConfiguration>
-    </plugin>
-
-    <!-- Odometry Publisher -->
-    <plugin
-      filename="gz-sim-odometry-publisher-system"
-      name="gz::sim::systems::OdometryPublisher">
+    <!-- Odometry Publisher (publishes /model/px5_drone/odometry & /model/px5_drone/odometry_with_covariance for PX4 EKF2 & ROS 2) -->
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
       <dimensions>3</dimensions>
-      <odom_topic>/model/X3/odometry</odom_topic>
       <odom_frame>odom</odom_frame>
-      <robot_base_frame>X3/base_link</robot_base_frame>
+      <robot_base_frame>base_link</robot_base_frame>
     </plugin>
 
   </model>

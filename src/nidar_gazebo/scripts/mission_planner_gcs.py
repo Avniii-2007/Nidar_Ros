@@ -31,46 +31,116 @@ from std_msgs.msg import String
 from geometry_msgs.msg import Twist
 
 
-# 36 Accurate Architectural Arena Wall Panels extracted from 3D Simulation SDF
+# 99 Accurate Architectural Arena Wall Panels matching NIDAR 15x15 Reference Map
 ARENA_WALLS = [
-    # Outer perimeter walls (-7.5 to +7.5)
-    (-7.5, 0.0, 0.1, 15.0),
-    (7.5, 0.0, 0.1, 15.0),
     (0.0, 7.5, 15.0, 0.1),
-    (-6.3, -7.5, 2.4, 0.1),
-    (1.8, -7.5, 11.4, 0.1),
-    # Interior room partitions & corridor barriers
-    (-4.0, -6.0, 0.08, 3.0),
-    (-4.0, -3.75, 0.08, 1.5),
-    (-4.0, 2.25, 0.08, 1.5),
-    (-4.0, 5.85, 0.08, 3.3),
-    (-6.35, -4.5, 2.3, 0.08),
-    (-6.35, -1.5, 2.3, 0.08),
-    (-6.35, 1.5, 2.3, 0.08),
-    (-3.0, -5.0, 2.0, 0.08),
-    (-1.5, 5.75, 0.08, 3.5),
-    (-0.85, 4.0, 1.3, 0.08),
-    (-0.5, -6.65, 0.08, 1.7),
-    (-0.5, -3.55, 0.08, 2.1),
-    (-0.5, 2.0, 2.0, 0.08),
-    (0.25, -5.0, 1.5, 0.08),
-    (0.5, -0.25, 0.08, 4.5),
-    (1.75, 4.0, 1.5, 0.08),
-    (2.0, -2.5, 3.0, 0.08),
-    (2.5, 5.75, 0.08, 3.5),
-    (2.85, -5.0, 1.3, 0.08),
-    (3.5, -5.75, 0.08, 3.5),
-    (3.5, -2.15, 0.08, 1.3),
-    (3.5, -0.5, 0.08, 2.0),
-    (3.5, 2.6, 0.08, 1.8),
-    (4.0, 5.5, 0.08, 4.0),
-    (4.15, -4.5, 1.3, 0.08),
-    (4.65, 1.0, 2.3, 0.08),
-    (5.5, -1.5, 4.0, 0.08),
-    (5.5, 0.4, 0.08, 1.2),
-    (6.35, 3.5, 2.3, 0.08),
-    (6.75, -4.5, 1.5, 0.08),
-    (7.25, 1.0, 0.5, 0.08)
+    (-6.0, 6.5, 1.0, 0.08),
+    (-1.5, 6.5, 6.0, 0.08),
+    (-2.5, 5.5, 4.0, 0.08),
+    (2.0, 5.5, 1.0, 0.08),
+    (5.0, 5.5, 1.0, 0.08),
+    (-5.0, 4.5, 3.0, 0.08),
+    (-1.0, 4.5, 1.0, 0.08),
+    (3.5, 4.5, 6.0, 0.08),
+    (-6.5, 3.5, 2.0, 0.08),
+    (-2.0, 3.5, 1.0, 0.08),
+    (2.0, 3.5, 5.0, 0.08),
+    (-5.5, 2.5, 2.0, 0.08),
+    (-3.0, 2.5, 1.0, 0.08),
+    (0.0, 2.5, 3.0, 0.08),
+    (-2.5, 1.5, 2.0, 0.08),
+    (1.0, 1.5, 1.0, 0.08),
+    (3.0, 1.5, 1.0, 0.08),
+    (6.5, 1.5, 2.0, 0.08),
+    (-4.0, 0.5, 1.0, 0.08),
+    (2.0, 0.5, 1.0, 0.08),
+    (5.0, 0.5, 1.0, 0.08),
+    (-4.5, -0.5, 2.0, 0.08),
+    (-1.0, -0.5, 1.0, 0.08),
+    (3.5, -0.5, 2.0, 0.08),
+    (6.0, -0.5, 1.0, 0.08),
+    (-6.5, -1.5, 2.0, 0.08),
+    (-2.0, -1.5, 1.0, 0.08),
+    (0.5, -1.5, 2.0, 0.08),
+    (3.0, -1.5, 1.0, 0.08),
+    (7.0, -1.5, 1.0, 0.08),
+    (-5.5, -2.5, 2.0, 0.08),
+    (-1.0, -2.5, 1.0, 0.08),
+    (2.5, -2.5, 2.0, 0.08),
+    (6.0, -2.5, 1.0, 0.08),
+    (-4.0, -3.5, 5.0, 0.08),
+    (1.0, -3.5, 3.0, 0.08),
+    (5.0, -3.5, 3.0, 0.08),
+    (-0.5, -4.5, 2.0, 0.08),
+    (6.0, -4.5, 1.0, 0.08),
+    (-7.0, -5.5, 1.0, 0.08),
+    (-3.0, -5.5, 3.0, 0.08),
+    (1.0, -5.5, 1.0, 0.08),
+    (-6.0, -6.5, 1.0, 0.08),
+    (-2.5, -6.5, 2.0, 0.08),
+    (1.5, -6.5, 4.0, 0.08),
+    (0.5, -7.5, 14.0, 0.1),
+    (-7.5, 0.0, 0.1, 15.0),
+    (-6.5, 5.0, 0.08, 1.0),
+    (-6.5, 2.0, 0.08, 1.0),
+    (-6.5, 0.0, 0.08, 1.0),
+    (-6.5, -4.5, 0.08, 2.0),
+    (-6.5, -7.0, 0.08, 1.0),
+    (-5.5, 6.0, 0.08, 1.0),
+    (-5.5, 0.0, 0.08, 1.0),
+    (-5.5, -5.5, 0.08, 2.0),
+    (-4.5, 7.0, 0.08, 1.0),
+    (-4.5, 3.0, 0.08, 1.0),
+    (-4.5, 1.0, 0.08, 1.0),
+    (-4.5, -1.5, 0.08, 2.0),
+    (-4.5, -6.0, 0.08, 1.0),
+    (-3.5, 4.0, 0.08, 1.0),
+    (-3.5, -2.5, 0.08, 4.0),
+    (-2.5, 4.0, 0.08, 3.0),
+    (-2.5, -1.0, 0.08, 3.0),
+    (-2.5, -5.0, 0.08, 1.0),
+    (-1.5, 2.0, 0.08, 3.0),
+    (-1.5, -1.0, 0.08, 1.0),
+    (-1.5, -3.5, 0.08, 2.0),
+    (-1.5, -7.0, 0.08, 1.0),
+    (-0.5, 4.0, 0.08, 1.0),
+    (-0.5, 1.0, 0.08, 1.0),
+    (-0.5, -2.0, 0.08, 1.0),
+    (0.5, 5.0, 0.08, 1.0),
+    (0.5, -3.0, 0.08, 1.0),
+    (1.5, 6.0, 0.08, 1.0),
+    (1.5, 2.0, 0.08, 1.0),
+    (1.5, -1.5, 0.08, 2.0),
+    (1.5, -4.5, 0.08, 2.0),
+    (2.5, 6.0, 0.08, 1.0),
+    (2.5, 2.5, 0.08, 2.0),
+    (2.5, 0.0, 0.08, 1.0),
+    (2.5, -4.5, 0.08, 2.0),
+    (3.5, 5.5, 0.08, 2.0),
+    (3.5, 2.0, 0.08, 1.0),
+    (3.5, -3.5, 0.08, 4.0),
+    (4.5, 6.5, 0.08, 2.0),
+    (4.5, 2.5, 0.08, 2.0),
+    (4.5, -1.5, 0.08, 2.0),
+    (4.5, -6.0, 0.08, 1.0),
+    (5.5, 6.0, 0.08, 1.0),
+    (5.5, 1.0, 0.08, 1.0),
+    (5.5, -1.5, 0.08, 2.0),
+    (5.5, -6.0, 0.08, 3.0),
+    (6.5, 4.5, 0.08, 4.0),
+    (6.5, 0.0, 0.08, 1.0),
+    (6.5, -3.0, 0.08, 1.0),
+    (6.5, -5.5, 0.08, 2.0),
+    (7.5, 0.0, 0.1, 15.0),
+]
+
+SURVIVOR_ROOMS_2X2 = [
+    (-4.5, -4.5),
+    (-0.5, -5.5),
+    (4.5, -4.5),
+    (-5.5, 1.5),
+    (0.5, 0.5),
+    (5.5, 2.5),
 ]
 
 
@@ -78,7 +148,7 @@ def generate_2d_grid_map(state: dict) -> bytes:
     """Renders the comprehensive 2D LiDAR 1m x 1m grid map with survivor markings.
     Guaranteed to always produce a crisp, tactical view and NEVER a black screen."""
     w_img = 680
-    h_img = 680
+    h_img = 720
     margin = 40
     arena_px = 600
 
@@ -94,6 +164,12 @@ def generate_2d_grid_map(state: dict) -> bytes:
     p_br = w2p(7.5, -7.5)
     cv2.rectangle(canvas, p_tl, p_br, (232, 236, 242), -1)
 
+    # 1b. Green 2m x 2m Survivor Rooms shading (S1 - S6)
+    for rx, ry in SURVIVOR_ROOMS_2X2:
+        r_tl = w2p(rx - 1.0, ry + 1.0)
+        r_br = w2p(rx + 1.0, ry - 1.0)
+        cv2.rectangle(canvas, r_tl, r_br, (210, 236, 215), -1)
+
     # 2. 1m x 1m Grid lines & Coordinate Indices (Columns 0..14, Rows 0..14)
     for i in range(16):
         gx = -7.5 + i * 1.0
@@ -101,10 +177,9 @@ def generate_2d_grid_map(state: dict) -> bytes:
         p2 = w2p(gx, -7.5)
         cv2.line(canvas, p1, p2, (205, 215, 225), 1)
         if i < 15:
-            # Column indices on top and bottom margins
             cv2.putText(canvas, str(i), (margin + i * 40 + 13, 26),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.35, (100, 140, 180), 1)
-            cv2.putText(canvas, str(i), (margin + i * 40 + 13, h_img - 12),
+            cv2.putText(canvas, str(i), (margin + i * 40 + 13, 660),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.35, (100, 140, 180), 1)
 
     for j in range(16):
@@ -113,7 +188,6 @@ def generate_2d_grid_map(state: dict) -> bytes:
         p2 = w2p(7.5, gy)
         cv2.line(canvas, p1, p2, (205, 215, 225), 1)
         if j < 15:
-            # Row indices on left and right margins
             cv2.putText(canvas, str(j), (14, margin + (14 - j) * 40 + 25),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.35, (100, 140, 180), 1)
             cv2.putText(canvas, str(j), (w_img - 26, margin + (14 - j) * 40 + 25),
@@ -144,13 +218,17 @@ def generate_2d_grid_map(state: dict) -> bytes:
         if ry2 - ry1 < 2: ry2 = ry1 + 2
         cv2.rectangle(canvas, (rx1, ry1), (rx2, ry2), (40, 50, 65), -1)
 
-    # 5. Designated Single Takeoff & Landing Pad at (-5.8, -6.0)
-    pad_p1 = w2p(-6.105, -5.695)
-    pad_p2 = w2p(-5.495, -6.305)
+    # 5. Outside Launch Area & 2ft x 2ft Takeoff/Landing Pad at (-7.0, -8.1)
+    apron_p1 = w2p(-7.75, -7.52)
+    apron_p2 = w2p(-6.25, -8.72)
+    cv2.rectangle(canvas, apron_p1, apron_p2, (205, 208, 212), -1)
+    cv2.rectangle(canvas, apron_p1, apron_p2, (120, 125, 130), 1)
+    pad_p1 = w2p(-7.305, -7.795)
+    pad_p2 = w2p(-6.695, -8.405)
     cv2.rectangle(canvas, pad_p1, pad_p2, (0, 200, 60), -1)
     cv2.rectangle(canvas, pad_p1, pad_p2, (0, 120, 30), 2)
-    cv2.putText(canvas, "PAD", (pad_p1[0] - 2, max(35, pad_p1[1] - 4)),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.35, (0, 180, 50), 1)
+    cv2.putText(canvas, "LAUNCH AREA", (apron_p2[0] + 8, pad_p2[1] - 4),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.38, (0, 210, 70), 1)
 
     # 6. MARKED SURVIVORS ON 1m x 1m GRID
     survivors = state.get("survivors", [])
@@ -168,27 +246,21 @@ def generate_2d_grid_map(state: dict) -> bytes:
         px1, py1 = c_tl
         px2, py2 = c_br
 
-        # 1. High-visibility filled 1x1m cell (glowing amber)
         roi = canvas[py1:py2, px1:px2]
         if roi.size > 0:
             amber = np.full_like(roi, (0, 215, 255), dtype=np.uint8)
             cv2.addWeighted(roi, 0.50, amber, 0.50, 0, roi)
             canvas[py1:py2, px1:px2] = roi
 
-        # 2. Bold rectangular border for the 1x1m cell
         cv2.rectangle(canvas, c_tl, c_br, (0, 140, 255), 2)
-
-        # 3. Bold diagonal "X" cross mark across the 1x1m cell
         cv2.line(canvas, c_tl, c_br, (0, 30, 240), 2)
         cv2.line(canvas, (px1, py2), (px2, py1), (0, 30, 240), 2)
 
-        # 4. Survivor exact location pin
         spx, spy = w2p(sx, sy)
         cv2.circle(canvas, (spx, spy), 5, (0, 30, 240), -1)
         cv2.circle(canvas, (spx, spy), 7, (255, 255, 255), 1)
 
-        # 5. Badge Tag
-        tag = f"S#{sid} [{col},{row}]"
+        tag = f"S{sid} [{col},{row}]"
         cv2.rectangle(canvas, (px1 - 2, max(6, py1 - 18)), (px1 + 72, py1 - 2), (18, 22, 30), -1)
         cv2.rectangle(canvas, (px1 - 2, max(6, py1 - 18)), (px1 + 72, py1 - 2), (0, 200, 255), 1)
         cv2.putText(canvas, tag, (px1, max(14, py1 - 6)),
@@ -209,9 +281,9 @@ def generate_2d_grid_map(state: dict) -> bytes:
 
     # 8. Drone Live Position & Heading
     cur_pos = state.get("status", {}).get("position", {})
-    dx = cur_pos.get("x", -5.8)
-    dy = cur_pos.get("y", -6.0)
-    dyaw = math.radians(cur_pos.get("yaw_deg", 0.0))
+    dx = cur_pos.get("x", -7.0)
+    dy = cur_pos.get("y", -8.1)
+    dyaw = math.radians(cur_pos.get("yaw_deg", 90.0))
     dpx, dpy = w2p(dx, dy)
     cv2.circle(canvas, (dpx, dpy), 8, (0, 200, 255), 2)
     cv2.circle(canvas, (dpx, dpy), 5, (0, 240, 255), -1)
@@ -234,14 +306,14 @@ def generate_2d_grid_map(state: dict) -> bytes:
 GCS_STATE = {
     "status": {
         "state": "STANDBY",
-        "altitude_tf02_m": 0.05,
+        "altitude_tf02_m": 0.12,
         "target_altitude_m": 1.22,
-        "position": {"x": -5.8, "y": -6.0, "z": 0.05, "yaw_deg": 0.0, "grid_box": "Grid [1, 1]"},
+        "position": {"x": -7.0, "y": -8.1, "z": 0.12, "yaw_deg": 90.0, "grid_box": "Launch Area"},
         "speed": {"vx": 0.0, "vy": 0.0},
         "lidar_clearance": {"front_m": 10.0, "left_m": 5.0, "right_m": 5.0, "rear_m": 5.0, "min_m": 5.0}
     },
     "survivors": [],
-    "trajectory": [{"x": -5.8, "y": -6.0}],
+    "trajectory": [{"x": -7.0, "y": -8.1}],
     "map_metadata": {"width": 0, "height": 0, "resolution": 0.05, "origin_x": 0.0, "origin_y": 0.0},
     "slam_occupancy": None,
     "latest_camera_jpeg": None,
@@ -253,6 +325,8 @@ GCS_STATE = {
 GCS_STATE["latest_map_jpeg"] = generate_2d_grid_map(GCS_STATE)
 
 ROS_NODE_INSTANCE = None
+HTTP_SERVER_INSTANCE = None
+SERVER_STOP_EVENT = threading.Event()
 
 
 class GCSRequestHandler(BaseHTTPRequestHandler):
@@ -330,7 +404,7 @@ class GCSRequestHandler(BaseHTTPRequestHandler):
         self.send_header('Connection', 'close')
         self.end_headers()
         try:
-            while True:
+            while not SERVER_STOP_EVENT.is_set():
                 jpeg = GCS_STATE["latest_camera_jpeg"]
                 if jpeg is not None:
                     header = (
@@ -352,7 +426,7 @@ class GCSRequestHandler(BaseHTTPRequestHandler):
         self.send_header('Connection', 'close')
         self.end_headers()
         try:
-            while True:
+            while not SERVER_STOP_EVENT.is_set():
                 jpeg = GCS_STATE.get("latest_map_jpeg")
                 if jpeg is None:
                     jpeg = generate_2d_grid_map(GCS_STATE)
@@ -637,8 +711,8 @@ class GCSRequestHandler(BaseHTTPRequestHandler):
         </div>
         <div class="metric-box">
           <div class="metric-label">Drone Grid Position</div>
-          <div class="metric-val" id="pos-val" style="color: var(--accent-green); font-size: 1.05rem;">[-5.8, -6.0]</div>
-          <div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 4px;" id="gridbox-val">Grid [2, 2] | Entry Pad</div>
+          <div class="metric-val" id="pos-val" style="color: var(--accent-green); font-size: 1.05rem;">[-7.0, -8.1]</div>
+          <div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 4px;" id="gridbox-val">Launch Area | Outside Entry</div>
         </div>
         <div class="metric-box">
           <div class="metric-label">LiDAR 1 Wall Clearances</div>
@@ -815,6 +889,7 @@ class MissionPlannerGCSNode(Node):
         global ROS_NODE_INSTANCE
         ROS_NODE_INSTANCE = self
         self.bridge = CvBridge()
+        self.last_annotated_cam_ts = 0.0
 
         GCS_STATE["mission_start_time"] = time.time()
 
@@ -893,8 +968,8 @@ class MissionPlannerGCSNode(Node):
         self.render_composite_map()
 
     def raw_camera_callback(self, msg: Image):
-        # Fallback if annotated camera is not active yet
-        if GCS_STATE["latest_camera_jpeg"] is None:
+        # Fallback when annotated camera has not started or goes stale (>1.5s)
+        if GCS_STATE["latest_camera_jpeg"] is None or (time.time() - self.last_annotated_cam_ts) > 1.5:
             try:
                 cv_img = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
                 _, jpeg = cv2.imencode('.jpg', cv_img, [cv2.IMWRITE_JPEG_QUALITY, 80])
@@ -907,6 +982,7 @@ class MissionPlannerGCSNode(Node):
             cv_img = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
             _, jpeg = cv2.imencode('.jpg', cv_img, [cv2.IMWRITE_JPEG_QUALITY, 85])
             GCS_STATE["latest_camera_jpeg"] = jpeg.tobytes()
+            self.last_annotated_cam_ts = time.time()
         except Exception:
             pass
 
@@ -963,7 +1039,12 @@ def start_http_server(preferred_port=8080):
             continue
 
     if httpd:
-        httpd.serve_forever()
+        global HTTP_SERVER_INSTANCE
+        HTTP_SERVER_INSTANCE = httpd
+        try:
+            httpd.serve_forever()
+        finally:
+            httpd.server_close()
     else:
         print("[GCS Server] ERROR: Could not bind to any available port!", flush=True)
 
@@ -983,6 +1064,12 @@ def main(args=None):
     except Exception:
         pass
     finally:
+        SERVER_STOP_EVENT.set()
+        if HTTP_SERVER_INSTANCE is not None:
+            try:
+                HTTP_SERVER_INSTANCE.shutdown()
+            except Exception:
+                pass
         try:
             node.destroy_node()
         except Exception:
